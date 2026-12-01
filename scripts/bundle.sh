@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds a release binary and wraps it in build/LyricGlow.app (ad-hoc signed).
-#   VERSION=1.2.3   override the version (default: contents of ./VERSION)
+#   VERSION=1.2.3   override the version (default: contents of ./version.txt)
 #   UNIVERSAL=1     build for both Apple silicon and Intel (needs Xcode)
 #   --install       also copy the app into ~/Applications
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="${VERSION:-$(tr -d '[:space:]' < VERSION)}"
+VERSION="${VERSION:-$(tr -d '[:space:]' < version.txt)}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(git rev-list --count HEAD 2>/dev/null || echo 1)}"
 ARCH_FLAGS=()
 if [[ "${UNIVERSAL:-0}" == "1" ]]; then ARCH_FLAGS=(--arch arm64 --arch x86_64); fi

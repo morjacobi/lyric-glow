@@ -4,5 +4,5 @@
 
 - [ ] `scripts/test.sh` passes
 - [ ] Tried it in the app (Demo Mode or real playback)
-- [ ] Added a line to `CHANGELOG.md` under **[Unreleased]**
+- [ ] PR title follows Conventional Commits (`feat: …`, `fix: …`)
 - [ ] Updated `docs/images` if a style changed

@@ -1,47 +1,59 @@
+# Release lifecycle (see docs/RELEASING.md):
+#  1. Every merge to main runs release-please. It keeps one open "release PR" that bumps
+#     version.txt and CHANGELOG.md based on the Conventional Commit titles merged so far.
+#  2. Merging that release PR makes release-please tag vX.Y.Z and publish a GitHub Release.
+#  3. The dmg job then tests, builds the universal DMG and attaches it to that Release.
 name: Release
 
 on:
   push:
-    tags: ["v*.*.*"]
+    branches: [main]
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
-  release:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.rp.outputs.release_created }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
+      version: ${{ steps.rp.outputs.version }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: rp
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  dmg:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
     runs-on: macos-15
+    env:
+      TAG: ${{ needs.release-please.outputs.tag_name }}
+      VERSION: ${{ needs.release-please.outputs.version }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
           fetch-depth: 0
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
-
-      - name: Check tag matches VERSION file
-        run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          FILE_VERSION="$(tr -d '[:space:]' < VERSION)"
-          if [ "$TAG_VERSION" != "$FILE_VERSION" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match VERSION file ($FILE_VERSION)"
-            exit 1
-          fi
-          echo "VERSION=$TAG_VERSION" >> "$GITHUB_ENV"
-
-      - name: Test
+      - name: Unit tests
         run: scripts/test.sh
-
       - name: Build universal DMG
         run: UNIVERSAL=1 scripts/make-dmg.sh
-
-      - name: Publish GitHub release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Attach DMG to the release
         run: |
-          scripts/release-notes.sh "$VERSION" > notes.md
-          cat docs/release-footer.md >> notes.md
-          gh release create "$GITHUB_REF_NAME" \
+          gh release upload "$TAG" \
             "build/LyricGlow-$VERSION.dmg" \
-            "build/LyricGlow-$VERSION.dmg.sha256" \
-            --title "LyricGlow $VERSION" \
-            --notes-file notes.md
+            "build/LyricGlow-$VERSION.dmg.sha256" --clobber
+      - name: Add install instructions to the release notes
+        run: |
+          gh release view "$TAG" --json body --jq .body > notes.md
+          cat docs/release-footer.md >> notes.md
+          gh release edit "$TAG" --notes-file notes.md

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="${VERSION:-$(tr -d '[:space:]' < VERSION)}"
+VERSION="${VERSION:-$(tr -d '[:space:]' < version.txt)}"
 export VERSION
 scripts/bundle.sh
 
