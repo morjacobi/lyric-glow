@@ -49,6 +49,6 @@ jobs:
       # PRs are squash-merged, so the PR title becomes the commit message on main.
       # release-please reads those messages to pick the next version and write the changelog,
       # so titles must follow Conventional Commits: feat: …, fix: …, docs: …, ci: …
-      - uses: amannn/action-semantic-pull-request@v5
+      - uses: amannn/action-semantic-pull-request@v6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
