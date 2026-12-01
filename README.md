@@ -132,13 +132,14 @@ If you enjoy LyricGlow, a ⭐ on the repo helps other people find it.
 
 ## Releases and versioning
 
-LyricGlow uses [Semantic Versioning](https://semver.org). Every change is recorded in [CHANGELOG.md](CHANGELOG.md).
+LyricGlow uses [Semantic Versioning](https://semver.org) and a fully automated release pipeline:
 
-To cut a release:
+1. Every change lands on `main` through a pull request. `main` is locked, and CI (tests + DMG build) must pass.
+2. PR titles follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, …).
+3. [release-please](https://github.com/googleapis/release-please) keeps a release PR open that bumps the version and writes [CHANGELOG.md](CHANGELOG.md).
+4. Merging the release PR tags `vX.Y.Z`, publishes the Release and attaches a universal DMG.
 
-1. Update `VERSION` and add a section for it to `CHANGELOG.md`.
-2. Commit, then tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
-3. GitHub Actions runs the tests, builds a universal DMG and publishes the release with notes from the changelog.
+The whole lifecycle is explained step by step in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## License and credits
 

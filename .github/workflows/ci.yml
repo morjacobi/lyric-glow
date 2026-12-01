@@ -1,12 +1,24 @@
+# Runs on every pull request into main (and after each merge).
+# Both jobs are "required status checks" on main, so a PR can't merge until they pass.
 name: CI
 
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
   push:
     branches: [main]
-  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  test:
+    name: Test & build
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -15,7 +27,28 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
-      - name: Test
+      - name: Unit tests
         run: scripts/test.sh
-      - name: Build app
-        run: scripts/bundle.sh
+      - name: Build DMG
+        run: scripts/make-dmg.sh
+      # Reviewers can download and try the exact build from the PR's "Checks" page.
+      - name: Upload DMG for testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: LyricGlow-pr-${{ github.event.pull_request.number || github.sha }}
+          path: build/LyricGlow-*.dmg
+          retention-days: 14
+
+  pr-title:
+    name: PR title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      # PRs are squash-merged, so the PR title becomes the commit message on main.
+      # release-please reads those messages to pick the next version and write the changelog,
+      # so titles must follow Conventional Commits: feat: …, fix: …, docs: …, ci: …
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

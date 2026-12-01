@@ -27,11 +27,18 @@ Please keep styles original. Don't recreate the look of another product.
 
 ## Pull requests
 
+`main` is protected: every change goes through a pull request, and CI must pass before it can merge.
+See [docs/RELEASING.md](docs/RELEASING.md) for the whole flow.
+
+- Work on a branch (`feat/…`, `fix/…`) and open a PR against `main`.
+- **PR title = commit message.** PRs are squash-merged, so the title must follow
+  [Conventional Commits](https://www.conventionalcommits.org): `feat: add karaoke offset`,
+  `fix: ticker flicker on short lines`, `docs: …`. CI checks this, and it decides the next version
+  and the changelog entry.
+- Don't edit `CHANGELOG.md` or `version.txt`. release-please writes them.
 - Keep PRs focused: one feature or fix each.
 - Logic changes in `LyricGlowCore` need unit tests (`swift-testing`); run `scripts/test.sh` before pushing.
-- Add a line under **[Unreleased]** in `CHANGELOG.md`.
-- Use [Conventional Commits](https://www.conventionalcommits.org) for commit messages
-  (`feat: …`, `fix: …`, `docs: …`).
+- CI uploads a DMG for every PR (PR → *Checks* → *Artifacts*), so reviewers can try the change.
 - Never commit lyrics text. Use the placeholder lines in `DemoLyrics.swift` for tests and screenshots.
 
 ## Reporting bugs
