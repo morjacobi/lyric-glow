@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Check tag matches VERSION file
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          FILE_VERSION="$(tr -d '[:space:]' < VERSION)"
+          if [ "$TAG_VERSION" != "$FILE_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match VERSION file ($FILE_VERSION)"
+            exit 1
+          fi
+          echo "VERSION=$TAG_VERSION" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: scripts/test.sh
+
+      - name: Build universal DMG
+        run: UNIVERSAL=1 scripts/make-dmg.sh
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          scripts/release-notes.sh "$VERSION" > notes.md
+          cat docs/release-footer.md >> notes.md
+          gh release create "$GITHUB_REF_NAME" \
+            "build/LyricGlow-$VERSION.dmg" \
+            "build/LyricGlow-$VERSION.dmg.sha256" \
+            --title "LyricGlow $VERSION" \
+            --notes-file notes.md

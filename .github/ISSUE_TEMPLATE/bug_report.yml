@@ -1,0 +1,39 @@
+name: Bug report
+description: Something isn't working as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Play … in Spotify\n2. Switch to the Ticker style\n3. …"
+  - type: input
+    id: version
+    attributes:
+      label: LyricGlow version
+      description: Shown at the bottom of the menu bar menu
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+    validations:
+      required: true
+  - type: dropdown
+    id: player
+    attributes:
+      label: Player
+      options: [Apple Music, Spotify, Both]
+  - type: input
+    id: song
+    attributes:
+      label: Song (if lyrics are wrong or missing)
+      placeholder: Artist – Title
