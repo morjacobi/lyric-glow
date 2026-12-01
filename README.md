@@ -147,3 +147,16 @@ LyricGlow is released under the [MIT License](LICENSE).
 Lyrics come from [LRCLIB](https://lrclib.net), a free, community-run lyrics database. Lyrics remain the property of their respective rights holders. LyricGlow only shows them on your own screen while the song plays and doesn't store or redistribute them.
 
 Apple Music and Spotify are trademarks of their respective owners. LyricGlow is not affiliated with them.
+
+### Acknowledgements
+
+- [LRCLIB](https://github.com/tranxuanthang/lrclib) (MIT): the free, open lyrics database and API that LyricGlow is built on.
+- [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org): conventions for the changelog and version numbers.
+- [shields.io](https://shields.io): the badges at the top.
+
+### Related open-source projects
+
+If LyricGlow isn't quite what you need, these open-source lyric apps for macOS are worth a look. LyricGlow shares no code with them:
+
+- [LyricsX](https://github.com/ddddxxx/LyricsX) (MPL-2.0): a long-running desktop and menu bar lyrics app.
+- [Lyric Fever](https://github.com/aviwadhwa2003/LyricFever) (MIT): synced lyrics for Spotify and Apple Music in the menu bar.

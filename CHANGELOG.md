@@ -6,6 +6,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Docs
+- README: acknowledgements and related open-source projects.
+
 ## [0.1.0] - 2026-12-01
 
 First public release.
